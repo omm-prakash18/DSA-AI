@@ -1,10 +1,14 @@
 {
-  "name": "rag",
+  "name": "dsa-ai",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "DSA tutor: RAG over a DSA PDF with Gemini + Pinecone (CLI and web chat)",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "cli": "node query.js",
+    "index": "node index.js",
+    "test": "node --test",
+    "lint": "node scripts/lint.js"
   },
   "keywords": [],
   "author": "",
@@ -12,15 +16,12 @@
   "type": "module",
   "dependencies": {
     "@google/genai": "^1.43.0",
-    "@google/generative-ai": "^0.24.1",
-    "@langchain/community": "^1.1.20",
-    "@langchain/core": "^1.1.29",
-    "@langchain/google-genai": "^2.1.21",
-    "@langchain/pinecone": "^1.0.1",
-    "@langchain/textsplitters": "^1.0.1",
     "@pinecone-database/pinecone": "^5.1.2",
     "dotenv": "^17.3.1",
     "pdf-parse": "^1.1.4",
     "readline-sync": "^1.4.10"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
