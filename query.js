@@ -1,100 +1,39 @@
-import * as dotenv from 'dotenv';
-dotenv.config();
-
+// Terminal chat. Type "exit" (or press Ctrl+C) to quit, "clear" to reset history.
+import 'dotenv/config';
 import readlineSync from 'readline-sync';
-import { Pinecone } from '@pinecone-database/pinecone';
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const History = [];
-
-async function transformQuery(question) {
-  History.push({
-    role: 'user',
-    parts: [{ text: question }]
-  });
-
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash", // ✅ confirmed available model
-    contents: History,
-    config: {
-      systemInstruction: `You are a query rewriting expert. Based on the provided chat history, rephrase the "Follow Up user Question" into a complete, standalone question that can be understood without the chat history.
-      Only output the rewritten question and nothing else.`,
-    },
-  });
-
-  History.pop();
-  return response.text;
-}
-
-async function getEmbedding(text) {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${process.env.GEMINI_API_KEY}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'models/gemini-embedding-001',
-        content: { parts: [{ text }] }
-      })
-    }
-  );
-  const data = await response.json();
-  if (!data.embedding) throw new Error(`Embedding failed: ${JSON.stringify(data)}`);
-  return data.embedding.values;
-}
-
-async function chatting(question) {
-  const rewrittenQuery = await transformQuery(question);
-  console.log(`\n🔍 Searching for: ${rewrittenQuery}`);
-
-  const queryVector = await getEmbedding(rewrittenQuery);
-
-  const pinecone = new Pinecone({ apiKey: process.env.PINECONE_API_KEY });
-  const pineconeIndex = pinecone.Index(process.env.PINECONE_INDEX_NAME);
-
-  const searchResults = await pineconeIndex.query({
-    topK: 10,
-    vector: queryVector,
-    includeMetadata: true,
-  });
-
-  const context = searchResults.matches
-    .map(match => match.metadata.text)
-    .join("\n\n---\n\n");
-
-  History.push({
-    role: 'user',
-    parts: [{ text: question }]
-  });
-
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash", // ✅ confirmed available model
-    contents: History,
-    config: {
-      systemInstruction: `You have to behave like a Data Structure and Algorithm Expert.
-      You will be given a context of relevant information and a user question.
-      Your task is to answer the user's question based ONLY on the provided context.
-      If the answer is not in the context, you must say "I could not find the answer in the provided document."
-      Keep your answers clear, concise, and educational.
-      
-      Context: ${context}`,
-    },
-  });
-
-  History.push({
-    role: 'model',
-    parts: [{ text: response.text }]
-  });
-
-  console.log("\n🤖 Answer:");
-  console.log(response.text);
-}
+import { createRagFromEnv, friendlyError } from './lib/rag.js';
 
 async function main() {
-  const userProblem = readlineSync.question("\nAsk me anything --> ");
-  await chatting(userProblem);
-  main();
+  let rag;
+  try {
+    rag = await createRagFromEnv();
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+
+  const history = [];
+  console.log('DSA assistant. Type "exit" to quit, "clear" to reset the conversation.');
+  for (;;) {
+    const question = readlineSync.question('\nAsk me anything --> ').trim();
+    if (!question) continue;
+    if (/^(exit|quit)$/i.test(question)) break;
+    if (/^clear$/i.test(question)) {
+      history.length = 0;
+      console.log('Conversation cleared.');
+      continue;
+    }
+    try {
+      const { answer, rewritten, sources } = await rag.ask(question, history);
+      if (rewritten !== question) console.log(`\nSearching for: ${rewritten}`);
+      console.log(`\nAnswer:\n${answer}`);
+      if (sources.length) console.log(`\n(pages: ${sources.join(', ')})`);
+      history.push({ role: 'user', text: question }, { role: 'model', text: answer });
+    } catch (err) {
+      console.error(`\nError: ${err.userError ? err.message : friendlyError(err).message}`);
+    }
+  }
 }
 
 main();

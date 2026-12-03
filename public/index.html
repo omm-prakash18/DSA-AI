@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>DSA Tutor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='monospace'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip-link" href="#question">Skip to question box</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">{}</span>
+      <div>
+        <h1>DSA Tutor</h1>
+        <p class="subtitle">Answers grounded in your DSA notes</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="shortcuts-btn" class="ghost" aria-haspopup="dialog" aria-controls="shortcuts">Shortcuts</button>
+      <button type="button" id="new-chat" class="ghost" title="New chat (Ctrl+Shift+O)">New chat</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="log" class="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
+      <div id="empty" class="empty">
+        <h2>Ask anything about data structures &amp; algorithms</h2>
+        <p>Answers come only from the indexed DSA document, with page references.</p>
+        <ul class="suggestions" aria-label="Example questions">
+          <li><button type="button" class="chip">What is the time complexity of binary search?</button></li>
+          <li><button type="button" class="chip">Explain how a stack differs from a queue</button></li>
+          <li><button type="button" class="chip">How does merge sort work?</button></li>
+          <li><button type="button" class="chip">When should I use a hash map?</button></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <form id="composer" class="composer" novalidate>
+    <label for="question" class="sr-only">Your question</label>
+    <div class="input-wrap">
+      <textarea id="question" name="question" rows="1" maxlength="2000" placeholder="Ask a DSA question…" autocomplete="off" aria-describedby="hint"></textarea>
+      <button type="submit" id="send" class="primary" aria-label="Send question">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+      </button>
+      <button type="button" id="stop" class="danger" aria-label="Stop generating" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <p id="hint" class="hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>↑</kbd> previous question · <span id="count">0</span>/2000</p>
+  </form>
+
+  <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+    <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+    <dl>
+      <dt><kbd>Enter</kbd></dt><dd>Send question</dd>
+      <dt><kbd>Shift</kbd>+<kbd>Enter</kbd></dt><dd>New line</dd>
+      <dt><kbd>↑</kbd> / <kbd>↓</kbd></dt><dd>Browse previous questions (empty box)</dd>
+      <dt><kbd>/</kbd></dt><dd>Focus question box</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Stop generating / close dialog</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></dt><dd>New chat</dd>
+      <dt><kbd>?</kbd></dt><dd>Show this help</dd>
+    </dl>
+    <form method="dialog"><button class="primary" type="submit">Close</button></form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
